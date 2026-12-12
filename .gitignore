@@ -1,0 +1,30 @@
+# Dependencies & Build Artifacts
+node_modules/
+frontend/.next/
+frontend/out/
+
+# Python / Virtual Environments / SQLite
+.venv/
+venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+backend/fireflies.db
+backend/fireflies.db-journal
+backend/static/audio/meeting_*.wav
+
+# Environment Secrets
+.env
+.env.local
+backend/.env
+frontend/.env.local
+
+# Internal Working / Prompt Files
+*.pdf
+game_plan.md
+ANTIGRAVITY_INSTRUCTIONS.md
+antigravity_strict_project_instructions.md
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,11 +1,10 @@
 "use client";
 
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, ChevronUp, MessageSquareText, Search, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Search, X } from "lucide-react";
 import {
   formatTimestamp,
   getInitials,
-  getSpeakerBadgeStyle,
   pickAvatarColor,
 } from "@/lib/utils";
 import type { Participant, TranscriptSegment } from "@/types/meeting";
@@ -15,6 +14,10 @@ interface TranscriptPanelProps {
   participants: Participant[];
   currentTime: number;
   durationSeconds: number;
+  selectedSpeaker?: string | null;
+  searchQuery?: string;
+  onSearchQueryChange?: (q: string) => void;
+  onClearSpeaker?: () => void;
   onSeek: (seconds: number) => void;
 }
 
@@ -36,7 +39,7 @@ function HighlightedText({ text, query }: { text: string; query: string }) {
         part.toLowerCase() === lowerQuery ? (
           <mark
             key={idx}
-            className="rounded bg-amber-200 px-0.5 font-medium text-slate-900"
+            className="rounded bg-amber-300 px-0.5 font-semibold text-slate-950"
           >
             {part}
           </mark>
@@ -67,54 +70,43 @@ const SegmentRow = memo(function SegmentRow({
   onSeek,
   registerRef,
 }: SegmentRowProps) {
-  const badgeStyle = getSpeakerBadgeStyle(avatarColor);
-
   return (
     <button
       ref={(el) => registerRef(segment.id, el)}
       type="button"
       onClick={() => onSeek(segment.start_time)}
-      className={`group flex w-full items-start gap-3 rounded-xl border-l-4 px-4 py-3 text-left transition ${
+      className={`group flex w-full items-start gap-2.5 rounded-lg border-l-2 px-3 py-2.5 text-left transition ${
         isActive
-          ? "border-l-indigo-600 bg-indigo-50/90 ring-1 ring-indigo-200/80"
+          ? "border-l-[#7C3AED] bg-[var(--ff-accent-soft)]"
           : isMatchFocused
-            ? "border-l-amber-400 bg-amber-50/60 ring-1 ring-amber-200"
-            : "border-l-transparent bg-white hover:bg-slate-50"
+            ? "border-l-amber-400 bg-amber-500/10"
+            : "border-l-transparent hover:bg-[var(--ff-detail-surface)]"
       }`}
     >
       <span
-        className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white shadow-2xs"
+        className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[10px] font-semibold text-white"
         style={{ backgroundColor: avatarColor }}
       >
         {getInitials(segment.speaker_name)}
       </span>
 
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <span
-            className="inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-semibold"
-            style={badgeStyle}
-          >
+        <div className="flex items-center gap-2">
+          <span className="truncate text-xs font-semibold text-[var(--ff-text)]">
             {segment.speaker_name}
           </span>
           <span
-            className={`rounded-md px-1.5 py-0.5 font-mono text-[11px] font-medium transition ${
+            className={`font-mono text-[11px] font-medium transition ${
               isActive
-                ? "bg-indigo-600 text-white"
-                : "bg-slate-100 text-slate-500 group-hover:bg-indigo-100 group-hover:text-indigo-700"
+                ? "text-[#A78BFA]"
+                : "text-[var(--ff-text-muted)] group-hover:text-[#A78BFA]"
             }`}
           >
             {formatTimestamp(segment.start_time)}
           </span>
-          {isActive && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-indigo-600" />
-              Active
-            </span>
-          )}
         </div>
 
-        <p className="mt-1.5 text-sm leading-relaxed text-slate-800">
+        <p className="mt-1 text-[13px] leading-relaxed text-[var(--ff-text-secondary)]">
           <HighlightedText text={segment.text} query={searchQuery} />
         </p>
       </div>
@@ -127,9 +119,20 @@ export function TranscriptPanel({
   participants,
   currentTime,
   durationSeconds,
+  selectedSpeaker,
+  searchQuery: controlledSearch,
+  onSearchQueryChange,
+  onClearSpeaker,
   onSeek,
 }: TranscriptPanelProps) {
-  const [searchQuery, setSearchQuery] = useState("");
+  const [internalSearch, setInternalSearch] = useState("");
+  const searchQuery =
+    controlledSearch !== undefined ? controlledSearch : internalSearch;
+  const setSearchQuery = (q: string) => {
+    if (onSearchQueryChange) onSearchQueryChange(q);
+    else setInternalSearch(q);
+  };
+
   const [matchCursor, setMatchCursor] = useState(0);
   const rowRefs = useRef<Map<number, HTMLButtonElement>>(new Map());
   const prevActiveIdRef = useRef<number | null>(null);
@@ -142,30 +145,37 @@ export function TranscriptPanel({
     return map;
   }, [participants]);
 
-  // Determine which transcript segment is currently active during audio playback
+  const visibleSegments = useMemo(() => {
+    if (!selectedSpeaker) return segments;
+    const target = selectedSpeaker.trim().toLowerCase();
+    return segments.filter(
+      (s) => s.speaker_name.trim().toLowerCase() === target
+    );
+  }, [segments, selectedSpeaker]);
+
   const activeSegmentId = useMemo(() => {
-    if (segments.length === 0) return null;
-    for (let i = 0; i < segments.length; i += 1) {
-      const seg = segments[i];
-      const isLast = i === segments.length - 1;
+    if (visibleSegments.length === 0) return null;
+    for (let i = 0; i < visibleSegments.length; i += 1) {
+      const seg = visibleSegments[i];
+      const isLast = i === visibleSegments.length - 1;
       if (
         currentTime >= seg.start_time &&
-        (currentTime < seg.end_time || (isLast && currentTime <= Math.max(durationSeconds, seg.end_time) + 0.5))
+        (currentTime < seg.end_time ||
+          (isLast &&
+            currentTime <= Math.max(durationSeconds, seg.end_time) + 0.5))
       ) {
         return seg.id;
       }
     }
-    // If paused/seeking in a gap, pick the latest segment whose start_time <= currentTime
     let fallback: number | null = null;
-    for (const seg of segments) {
+    for (const seg of visibleSegments) {
       if (seg.start_time <= currentTime) {
         fallback = seg.id;
       }
     }
-    return fallback ?? segments[0].id;
-  }, [segments, currentTime, durationSeconds]);
+    return fallback ?? visibleSegments[0].id;
+  }, [visibleSegments, currentTime, durationSeconds]);
 
-  // Smoothly scroll the active segment into view when playback advances to a new line
   useEffect(() => {
     if (activeSegmentId === null || prevActiveIdRef.current === activeSegmentId) {
       return;
@@ -177,7 +187,6 @@ export function TranscriptPanel({
     }
   }, [activeSegmentId]);
 
-  // Compute search matches (both total occurrence count and matching segment IDs)
   const { matchingSegmentIds, totalOccurrences } = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return { matchingSegmentIds: [] as number[], totalOccurrences: 0 };
@@ -187,7 +196,7 @@ export function TranscriptPanel({
     const escaped = escapeRegExp(q);
     const matcher = new RegExp(escaped, "gi");
 
-    for (const seg of segments) {
+    for (const seg of visibleSegments) {
       const hits = seg.text.match(matcher);
       if (hits && hits.length > 0) {
         ids.push(seg.id);
@@ -195,7 +204,7 @@ export function TranscriptPanel({
       }
     }
     return { matchingSegmentIds: ids, totalOccurrences: count };
-  }, [segments, searchQuery]);
+  }, [visibleSegments, searchQuery]);
 
   const focusedMatchId =
     matchingSegmentIds.length > 0
@@ -219,24 +228,12 @@ export function TranscriptPanel({
   };
 
   return (
-    <section className="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs">
-      {/* Transcript Header & Search Bar */}
-      <div className="flex flex-col gap-3 border-b border-slate-200 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex min-h-0 flex-1 flex-col">
+      {/* Sticky Search & Speaker Filter Header */}
+      <div className="shrink-0 space-y-2 border-b border-[var(--ff-border-row)] px-3.5 py-2.5">
         <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
-            <MessageSquareText className="h-4 w-4" />
-          </div>
-          <div>
-            <h3 className="text-sm font-semibold text-slate-900">Transcript</h3>
-            <p className="text-[11px] text-slate-500">
-              {segments.length} segments · Click any line to jump audio
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <div className="relative flex-1 sm:w-64">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--ff-text-muted)]" />
             <input
               type="text"
               value={searchQuery}
@@ -244,9 +241,9 @@ export function TranscriptPanel({
                 setSearchQuery(e.target.value);
                 setMatchCursor(0);
               }}
-              placeholder="Find in transcript..."
+              placeholder="Search transcript..."
               aria-label="Search within transcript"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-7 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100"
+              className="w-full rounded-lg border border-[var(--ff-border-row)] bg-[var(--ff-input-bg)] py-1.5 pl-8 pr-7 text-xs text-[var(--ff-text)] placeholder:text-[var(--ff-text-muted)] focus:border-[var(--ff-accent)] focus:outline-none"
             />
             {searchQuery && (
               <button
@@ -255,7 +252,7 @@ export function TranscriptPanel({
                   setSearchQuery("");
                   setMatchCursor(0);
                 }}
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:text-slate-600"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-[var(--ff-text-muted)] hover:text-[var(--ff-text)]"
                 aria-label="Clear transcript search"
               >
                 <X className="h-3.5 w-3.5" />
@@ -264,17 +261,14 @@ export function TranscriptPanel({
           </div>
 
           {searchQuery.trim() && (
-            <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-600">
-              <span>
-                {totalOccurrences}{" "}
-                {totalOccurrences === 1 ? "match" : "matches"}
-              </span>
+            <div className="flex shrink-0 items-center gap-0.5 rounded-lg border border-[var(--ff-border-row)] bg-[var(--ff-detail-surface)] px-2 py-1 text-[11px] font-medium text-[var(--ff-text-secondary)]">
+              <span>{totalOccurrences}</span>
               {matchingSegmentIds.length > 0 && (
                 <>
                   <button
                     type="button"
                     onClick={() => jumpToMatch(-1)}
-                    className="rounded p-0.5 hover:bg-slate-200"
+                    className="rounded p-0.5 hover:bg-[var(--ff-surface-2)]"
                     aria-label="Previous match"
                   >
                     <ChevronUp className="h-3.5 w-3.5" />
@@ -282,7 +276,7 @@ export function TranscriptPanel({
                   <button
                     type="button"
                     onClick={() => jumpToMatch(1)}
-                    className="rounded p-0.5 hover:bg-slate-200"
+                    className="rounded p-0.5 hover:bg-[var(--ff-surface-2)]"
                     aria-label="Next match"
                   >
                     <ChevronDown className="h-3.5 w-3.5" />
@@ -292,16 +286,34 @@ export function TranscriptPanel({
             </div>
           )}
         </div>
+
+        {selectedSpeaker && (
+          <div className="flex items-center justify-between rounded-md border border-[var(--ff-accent-soft-border)] bg-[var(--ff-accent-soft)] px-2.5 py-1 text-[11px] text-[var(--ff-accent-soft-text)]">
+            <span>
+              Speaker: <strong className="font-semibold">{selectedSpeaker}</strong>
+            </span>
+            {onClearSpeaker && (
+              <button
+                type="button"
+                onClick={onClearSpeaker}
+                className="inline-flex items-center gap-0.5 font-medium hover:underline"
+              >
+                Clear
+                <X className="h-3 w-3" />
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
-      {/* Transcript Segment List */}
-      <div className="flex-1 divide-y divide-slate-100 overflow-y-auto p-2.5 lg:max-h-[calc(100vh-17.5rem)]">
-        {segments.length === 0 ? (
-          <div className="py-12 text-center text-xs text-slate-500">
-            No transcript segments available for this meeting.
+      {/* Scrollable Segments */}
+      <div className="min-h-0 flex-1 space-y-1 overflow-y-auto px-2.5 py-2.5">
+        {visibleSegments.length === 0 ? (
+          <div className="py-12 text-center text-xs text-[var(--ff-text-muted)]">
+            No transcript segments match this filter.
           </div>
         ) : (
-          segments.map((seg) => {
+          visibleSegments.map((seg) => {
             const color =
               colorBySpeaker.get(seg.speaker_name.trim().toLowerCase()) ||
               pickAvatarColor(seg.speaker_name);
@@ -320,6 +332,6 @@ export function TranscriptPanel({
           })
         )}
       </div>
-    </section>
+    </div>
   );
 }

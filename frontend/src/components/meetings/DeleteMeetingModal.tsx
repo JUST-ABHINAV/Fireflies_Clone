@@ -38,45 +38,49 @@ export function DeleteMeetingModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 backdrop-blur-[2px] p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-[2px] p-4"
       onClick={() => !deleting && onClose()}
       role="dialog"
       aria-modal="true"
       aria-labelledby="delete-meeting-title"
     >
       <div
-        className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl"
+        className="w-full max-w-md rounded-2xl border border-[var(--ff-border)] bg-[var(--ff-surface)] p-6 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-500/15 text-rose-400">
               <AlertTriangle className="h-5 w-5" />
             </div>
             <div>
               <h2
                 id="delete-meeting-title"
-                className="text-base font-semibold text-slate-900"
+                className="text-base font-semibold text-[var(--ff-text)]"
               >
                 Delete Meeting?
               </h2>
-              <p className="text-xs text-slate-500">This action cannot be undone.</p>
+              <p className="text-xs text-[var(--ff-text-secondary)]">
+                This action cannot be undone.
+              </p>
             </div>
           </div>
           <button
             type="button"
             onClick={() => !deleting && onClose()}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="rounded-lg p-1.5 text-[var(--ff-text-secondary)] hover:bg-[var(--ff-surface-2)] hover:text-[var(--ff-text)]"
             aria-label="Close modal"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <p className="mt-4 text-sm text-slate-600">
+        <p className="mt-4 text-sm text-[var(--ff-text-secondary)]">
           Are you sure you want to permanently delete{" "}
-          <span className="font-semibold text-slate-900">&ldquo;{meeting.title}&rdquo;</span>?
-          Its transcript segments, AI summary, and action items will also be deleted.
+          <span className="font-semibold text-[var(--ff-text)]">
+            &ldquo;{meeting.title}&rdquo;
+          </span>
+          ? Its transcript segments, AI summary, and action items will also be deleted.
         </p>
 
         <div className="mt-6 flex justify-end gap-2.5">
@@ -84,7 +88,7 @@ export function DeleteMeetingModal({
             type="button"
             onClick={onClose}
             disabled={deleting}
-            className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="rounded-xl border border-[var(--ff-border)] bg-[var(--ff-canvas)] px-4 py-2 text-sm font-medium text-[var(--ff-text-secondary)] hover:text-[var(--ff-text)]"
           >
             Cancel
           </button>

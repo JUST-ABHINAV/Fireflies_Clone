@@ -1,25 +1,126 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --ff-rail: #0c0c0f;
+  --ff-sidebar: #111114;
+  --ff-canvas: #111114;
+  --ff-surface: #18181c;
+  --ff-surface-2: #1f1f25;
+  --ff-surface-hover: #22222a;
+  --ff-border: #26262e;
+  --ff-border-subtle: #1e1e26;
+  --ff-border-row: #222229;
+  --ff-row-bg: #16161b;
+  --ff-row-hover: #1c1c23;
+  --ff-composer-bg: #18181e;
+  --ff-composer-border: #2a2a32;
+  --ff-chip-bg: #1c1c22;
+  --ff-chip-border: #2a2a32;
+  --ff-header-title: #e4e4e7;
+  --ff-banner-bg: linear-gradient(90deg, #171530 0%, #1e1b3a 100%);
+  --ff-banner-border: rgba(255, 255, 255, 0.06);
+  --ff-banner-text: #e4e4e7;
+  --ff-banner-link: #a78bfa;
+  --ff-badge-bg: #22222a;
+  --ff-badge-border: #2c2c36;
+  --ff-badge-text: #d4d4d8;
+  --ff-avatar-rail-bg: #23232e;
+  --ff-avatar-rail-border: #323240;
+  --ff-avatar-rail-text: #e4e4e7;
+  --ff-green-pill-bg: rgba(16, 185, 129, 0.08);
+  --ff-green-pill-border: rgba(16, 185, 129, 0.25);
+  --ff-green-pill-text: #34d399;
+  --ff-green-square-bg: rgba(6, 78, 59, 0.7);
+  --ff-detail-canvas: #0d0d10;
+  --ff-detail-sidebar: #111115;
+  --ff-detail-surface: #16161b;
+  --ff-upgrade-card: #141418;
+  --ff-pill-bg: rgba(27, 27, 34, 0.95);
+  --ff-pill-border: #2c2c36;
+  --ff-text: #f8fafc;
+  --ff-text-secondary: #9ca3af;
+  --ff-text-muted: #6b7280;
+  --ff-accent: #7c3aed;
+  --ff-accent-hover: #6d28d9;
+  --ff-accent-soft: rgba(124, 58, 237, 0.16);
+  --ff-accent-soft-border: rgba(124, 58, 237, 0.35);
+  --ff-accent-soft-text: #c4b5fd;
+  --ff-active-pill: rgba(124, 58, 237, 0.22);
+  --ff-input-bg: #141418;
+  --ff-track-empty: #2a2a35;
+  --ff-scroll-thumb: #32323d;
+  --ff-scroll-thumb-hover: #474756;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --ff-rail: #ffffff;
+  --ff-sidebar: #ffffff;
+  --ff-canvas: #f8fafc;
+  --ff-surface: #ffffff;
+  --ff-surface-2: #f1f5f9;
+  --ff-surface-hover: #f8fafc;
+  --ff-border: #e2e8f0;
+  --ff-border-subtle: #f1f5f9;
+  --ff-border-row: #e2e8f0;
+  --ff-row-bg: #ffffff;
+  --ff-row-hover: #f8fafc;
+  --ff-composer-bg: #ffffff;
+  --ff-composer-border: #e2e8f0;
+  --ff-chip-bg: #f8fafc;
+  --ff-chip-border: #e2e8f0;
+  --ff-header-title: #1e293b;
+  --ff-banner-bg: linear-gradient(90deg, #eef2ff 0%, #ede9fe 100%);
+  --ff-banner-border: #c7d2fe;
+  --ff-banner-text: #312e81;
+  --ff-banner-link: #6d28d9;
+  --ff-badge-bg: #f1f5f9;
+  --ff-badge-border: #e2e8f0;
+  --ff-badge-text: #475569;
+  --ff-avatar-rail-bg: #eef2ff;
+  --ff-avatar-rail-border: #c7d2fe;
+  --ff-avatar-rail-text: #4338ca;
+  --ff-green-pill-bg: #ecfdf5;
+  --ff-green-pill-border: #a7f3d0;
+  --ff-green-pill-text: #047857;
+  --ff-green-square-bg: #d1fae5;
+  --ff-detail-canvas: #f8fafc;
+  --ff-detail-sidebar: #ffffff;
+  --ff-detail-surface: #ffffff;
+  --ff-upgrade-card: #ffffff;
+  --ff-pill-bg: rgba(255, 255, 255, 0.96);
+  --ff-pill-border: #cbd5e1;
+  --ff-text: #0f172a;
+  --ff-text-secondary: #475569;
+  --ff-text-muted: #64748b;
+  --ff-accent: #6366f1;
+  --ff-accent-hover: #4f46e5;
+  --ff-accent-soft: #eef2ff;
+  --ff-accent-soft-border: #c7d2fe;
+  --ff-accent-soft-text: #4338ca;
+  --ff-active-pill: #eef2ff;
+  --ff-input-bg: #f8fafc;
+  --ff-track-empty: #e2e8f0;
+  --ff-scroll-thumb: #cbd5e1;
+  --ff-scroll-thumb-hover: #94a3b8;
+  color-scheme: light;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--ff-canvas);
+  --color-foreground: var(--ff-text);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
 html,
 body {
-  background-color: #f8fafc;
-  color: #0f172a;
+  background-color: var(--ff-canvas);
+  color: var(--ff-text);
   font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
-/* Custom subtle scrollbars for split-pane Fireflies workspace */
+/* Custom subtle scrollbars matching Fireflies workspace */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -30,10 +131,38 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: var(--ff-scroll-thumb);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: var(--ff-scroll-thumb-hover);
+}
+
+@keyframes confetti-fall {
+  0% {
+    transform: translate3d(0, -14px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  88% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(var(--drift-x, 10px), 46px, 0) rotate(var(--spin, 210deg));
+    opacity: 0;
+  }
+}
+
+.animate-confetti-fall {
+  animation: confetti-fall var(--fall-duration, 4s) linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-confetti-fall {
+    animation-play-state: paused;
+  }
 }

@@ -15,7 +15,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Fireflies.ai Clone — Meeting Notes & Transcription Platform",
+  title: {
+    default: "Meetings - Fireflies.ai",
+    template: "%s - Fireflies.ai",
+  },
   description:
     "Browse meeting transcripts, AI summaries, chapters, and action items with bidirectional audio sync.",
 };
@@ -24,9 +27,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
+      data-theme="dark"
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full bg-[#F8FAFC] text-[#0F172A]">
+      <body className="min-h-full bg-[var(--ff-canvas)] text-[var(--ff-text)]">
         <AppShell>{children}</AppShell>
       </body>
     </html>

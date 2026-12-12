@@ -47,14 +47,14 @@ export default function TeamPage() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="text-2xl font-bold tracking-tight text-[var(--ff-text)]">
               Team &amp; Channels
             </h1>
-            <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700">
+            <span className="rounded-full border border-[var(--ff-accent-soft-border)] bg-[var(--ff-accent-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--ff-accent-soft-text)]">
               Coming Soon
             </span>
           </div>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-[var(--ff-text-secondary)]">
             Manage workspace members, shared meeting channels, and access roles.
           </p>
         </div>
@@ -62,30 +62,30 @@ export default function TeamPage() {
         <button
           type="button"
           onClick={triggerTeamSoon}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-indigo-700"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#7C3AED] px-4 py-2 text-xs font-semibold text-white shadow-xs hover:bg-[#6D28D9]"
         >
           <UserPlus className="h-4 w-4" />
           Invite Teammate
         </button>
       </div>
 
-      <div className="rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4 text-xs text-indigo-900 flex items-center gap-3">
-        <Users className="h-5 w-5 shrink-0 text-indigo-600" />
+      <div className="flex items-center gap-3 rounded-xl border border-[var(--ff-accent-soft-border)] bg-[var(--ff-accent-soft)] p-4 text-xs text-[var(--ff-accent-soft-text)]">
+        <Users className="h-5 w-5 shrink-0" />
         <span>
-          Multi-user team management and live collaboration permissions are mocked as
-          a placeholder preview. All meetings are currently accessible in your local
-          workspace.
+          Multi-user team management and live collaboration permissions are mocked
+          as a placeholder preview. All meetings are currently accessible in your
+          local workspace.
         </span>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs">
-        <div className="border-b border-slate-200 px-5 py-3.5">
-          <h2 className="text-sm font-semibold text-slate-900">
+      <div className="overflow-hidden rounded-xl border border-[var(--ff-border)] bg-[var(--ff-surface)] shadow-2xs">
+        <div className="border-b border-[var(--ff-border)] px-5 py-3.5">
+          <h2 className="text-sm font-semibold text-[var(--ff-text)]">
             Workspace Roster ({TEAM_MEMBERS.length})
           </h2>
         </div>
 
-        <ul className="divide-y divide-slate-100">
+        <ul className="divide-y divide-[var(--ff-border)]">
           {TEAM_MEMBERS.map((member) => (
             <li
               key={member.email}
@@ -99,25 +99,25 @@ export default function TeamPage() {
                   {getInitials(member.name)}
                 </span>
                 <div>
-                  <p className="text-sm font-semibold text-slate-900">
+                  <p className="text-sm font-semibold text-[var(--ff-text)]">
                     {member.name}
                   </p>
-                  <p className="flex items-center gap-1.5 text-xs text-slate-500">
-                    <Mail className="h-3 w-3 text-slate-400" />
+                  <p className="flex items-center gap-1.5 text-xs text-[var(--ff-text-secondary)]">
+                    <Mail className="h-3 w-3 text-[var(--ff-text-muted)]" />
                     {member.email}
                   </p>
                 </div>
               </div>
 
               <div className="flex items-center gap-2.5">
-                <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">
-                  <ShieldCheck className="h-3.5 w-3.5 text-indigo-600" />
+                <span className="inline-flex items-center gap-1 rounded-full border border-[var(--ff-border)] bg-[var(--ff-canvas)] px-3 py-1 text-xs font-medium text-[var(--ff-text-secondary)]">
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#A78BFA]" />
                   {member.role}
                 </span>
                 <button
                   type="button"
                   onClick={triggerTeamSoon}
-                  className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                  className="rounded-lg border border-[var(--ff-border)] bg-[var(--ff-canvas)] px-3 py-1.5 text-xs font-medium text-[var(--ff-text)] hover:border-[var(--ff-accent)]"
                 >
                   Manage
                 </button>

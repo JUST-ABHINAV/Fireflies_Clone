@@ -86,9 +86,11 @@ export function getSpeakerBadgeStyle(hexColor: string): {
   borderColor: string;
 } {
   const validHex = /^#[0-9A-Fa-f]{6}$/.test(hexColor) ? hexColor : "#6366F1";
+  const displayColor =
+    validHex.toUpperCase() === "#7C3AED" ? "#A78BFA" : validHex;
   return {
-    backgroundColor: `${validHex}18`,
-    color: validHex,
-    borderColor: `${validHex}35`,
+    backgroundColor: `${validHex}22`,
+    color: displayColor,
+    borderColor: `${validHex}45`,
   };
 }

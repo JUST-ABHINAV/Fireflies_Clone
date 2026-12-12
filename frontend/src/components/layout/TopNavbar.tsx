@@ -1,203 +1,259 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
+  Bell,
   ChevronDown,
+  ChevronRight,
   Menu,
-  Plus,
+  Moon,
   Radio,
   Search,
-  Settings,
   Sparkles,
-  UserCheck,
-  X,
+  Sun,
+  Upload,
+  Video,
 } from "lucide-react";
+import { useThemeMode } from "@/lib/theme";
 
 interface TopNavbarProps {
+  meetingCount: number;
+  detailTitle?: string | null;
   onOpenMobileSidebar: () => void;
   onOpenCreateModal: () => void;
   onOpenLiveBot: () => void;
+  onOpenComingSoon: (config: {
+    title: string;
+    description: string;
+    badgeText?: string;
+  }) => void;
+  onRequestSearch: () => void;
 }
 
 export function TopNavbar({
+  meetingCount,
+  detailTitle,
   onOpenMobileSidebar,
   onOpenCreateModal,
   onOpenLiveBot,
+  onOpenComingSoon,
+  onRequestSearch,
 }: TopNavbarProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const urlSearch = searchParams.get("search") ?? "";
+  const { theme, toggleTheme } = useThemeMode();
 
-  const [draftSearch, setDraftSearch] = useState<string | null>(null);
-  const [profileOpen, setProfileOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-
-  const searchValue = draftSearch !== null ? draftSearch : urlSearch;
+  const [captureOpen, setCaptureOpen] = useState(false);
+  const captureRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     function handleOutsideClick(event: MouseEvent) {
       if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(event.target as Node)
+        captureRef.current &&
+        !captureRef.current.contains(event.target as Node)
       ) {
-        setProfileOpen(false);
+        setCaptureOpen(false);
       }
     }
     document.addEventListener("mousedown", handleOutsideClick);
     return () => document.removeEventListener("mousedown", handleOutsideClick);
   }, []);
 
-  // Debounced live sync when typing on the Meetings Library page (`/`)
-  useEffect(() => {
-    if (pathname !== "/" || draftSearch === null) return;
-    const timer = setTimeout(() => {
-      const trimmed = draftSearch.trim();
-      if (trimmed !== urlSearch) {
-        const next = new URLSearchParams(searchParams.toString());
-        if (trimmed) next.set("search", trimmed);
-        else next.delete("search");
-        const qs = next.toString();
-        router.replace(qs ? `/?${qs}` : "/", { scroll: false });
-      }
-      setDraftSearch(null);
-    }, 220);
-    return () => clearTimeout(timer);
-  }, [draftSearch, urlSearch, pathname, router, searchParams]);
-
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = searchValue.trim();
-    setDraftSearch(null);
+  const handleSearchTrigger = () => {
     if (pathname === "/") {
-      const next = new URLSearchParams(searchParams.toString());
-      if (trimmed) next.set("search", trimmed);
-      else next.delete("search");
-      const qs = next.toString();
-      router.replace(qs ? `/?${qs}` : "/", { scroll: false });
+      window.dispatchEvent(new CustomEvent("fireflies:toggle-library-search"));
     } else {
-      router.push(trimmed ? `/?search=${encodeURIComponent(trimmed)}` : "/");
+      onRequestSearch();
+      router.push("/");
     }
   };
 
-  const clearSearch = () => {
-    setDraftSearch(null);
-    if (pathname === "/") {
-      const next = new URLSearchParams(searchParams.toString());
-      next.delete("search");
-      const qs = next.toString();
-      router.replace(qs ? `/?${qs}` : "/", { scroll: false });
-    }
-  };
+  const pageLabel = pathname.startsWith("/home")
+    ? "Home"
+    : pathname.startsWith("/upgrade")
+      ? "Plan"
+      : pathname.startsWith("/scheduler")
+        ? "Scheduler"
+        : pathname.startsWith("/analytics")
+          ? "Analytics"
+          : pathname.startsWith("/tasks")
+            ? "Tasks"
+            : pathname.startsWith("/integrations")
+              ? "Integrations"
+              : pathname.startsWith("/team")
+                ? "Team & Channels"
+                : pathname.startsWith("/settings")
+                  ? "Settings"
+                  : "Meetings";
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 backdrop-blur-sm sm:px-6">
-      <div className="flex flex-1 items-center gap-3">
+    <header className="z-30 flex h-[52px] shrink-0 items-center justify-between gap-3 border-b border-[var(--ff-border)] bg-[var(--ff-canvas)] px-4 sm:px-5">
+      {/* Left: View title / breadcrumb */}
+      <div className="flex min-w-0 items-center gap-2.5">
         <button
           type="button"
           onClick={onOpenMobileSidebar}
-          className="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+          className="rounded-lg border border-[var(--ff-border)] bg-[var(--ff-surface)] p-1.5 text-[var(--ff-text-secondary)] hover:text-[var(--ff-text)] lg:hidden"
           aria-label="Open navigation menu"
         >
-          <Menu className="h-5 w-5" />
+          <Menu className="h-4 w-4" />
         </button>
 
-        <form onSubmit={handleSearchSubmit} className="relative w-full max-w-md">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            value={searchValue}
-            onChange={(e) => setDraftSearch(e.target.value)}
-            placeholder="Search meetings, speakers, or transcripts..."
-            aria-label="Global meeting search"
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2 pl-10 pr-9 text-sm text-slate-900 placeholder:text-slate-400 transition focus:border-indigo-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100"
-          />
-          {searchValue && (
-            <button
-              type="button"
-              onClick={clearSearch}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:bg-slate-200/70 hover:text-slate-600"
-              aria-label="Clear search"
+        {pathname.startsWith("/meetings/") ? (
+          <nav
+            aria-label="Breadcrumb"
+            className="flex min-w-0 items-center gap-1.5 text-[14px]"
+          >
+            <Link
+              href="/"
+              className="font-medium text-[var(--ff-text-secondary)] transition hover:text-[var(--ff-text)]"
             >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          )}
-        </form>
+              Meetings
+            </Link>
+            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[var(--ff-text-muted)]" />
+            <span className="max-w-[180px] truncate font-medium text-[var(--ff-header-title)] sm:max-w-xs md:max-w-md">
+              {detailTitle || "Meeting Notepad"}
+            </span>
+          </nav>
+        ) : (
+          <h1 className="text-[14px] font-medium text-[var(--ff-header-title)]">
+            {pageLabel}
+          </h1>
+        )}
       </div>
 
-      <div className="flex items-center gap-2.5">
+      {/* Right: Search Icon, Green Meeting Count Pill, Upgrade, Monochrome Theme Toggle, Bell, Capture ▾ */}
+      <div className="flex items-center gap-2">
         <button
           type="button"
-          onClick={onOpenLiveBot}
-          className="hidden items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-indigo-200 hover:bg-indigo-50/50 hover:text-indigo-700 md:inline-flex"
+          onClick={handleSearchTrigger}
+          className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--ff-text-secondary)] transition hover:bg-[var(--ff-surface-2)] hover:text-[var(--ff-text)]"
+          aria-label="Search meetings"
+          title="Search meetings"
         >
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+          <Search className="h-4 w-4" />
+        </button>
+
+        <div
+          className="hidden h-8 items-center gap-1.5 rounded-lg border px-2 text-xs font-medium md:inline-flex"
+          style={{
+            backgroundColor: "var(--ff-green-pill-bg)",
+            borderColor: "var(--ff-green-pill-border)",
+            color: "var(--ff-green-pill-text)",
+          }}
+        >
+          <span
+            className="inline-flex h-5 min-w-5 items-center justify-center rounded px-1 text-[11px] font-semibold"
+            style={{
+              backgroundColor: "var(--ff-green-square-bg)",
+              color: "var(--ff-green-pill-text)",
+            }}
+          >
+            {meetingCount}
           </span>
-          <Radio className="h-3.5 w-3.5 text-indigo-600" />
-          <span>Add to Live Meeting</span>
+          <span className="pr-0.5 text-[12px]">Free meetings</span>
+        </div>
+
+        {!pathname.startsWith("/upgrade") && (
+          <Link
+            href="/upgrade"
+            className="hidden h-8 items-center rounded-lg border px-3 text-xs font-medium transition hover:brightness-110 sm:inline-flex"
+            style={{
+              backgroundColor: "var(--ff-green-pill-bg)",
+              borderColor: "var(--ff-green-pill-border)",
+              color: "var(--ff-green-pill-text)",
+            }}
+          >
+            Upgrade
+          </Link>
+        )}
+
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className="flex h-8 w-8 items-center justify-center rounded-lg text-[var(--ff-text-secondary)] transition hover:bg-[var(--ff-surface-2)] hover:text-[var(--ff-text)]"
+          aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+          title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+        >
+          {theme === "dark" ? (
+            <Sun className="h-4 w-4" />
+          ) : (
+            <Moon className="h-4 w-4" />
+          )}
         </button>
 
         <button
           type="button"
-          onClick={onOpenCreateModal}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-3.5 py-2 text-sm font-semibold text-white shadow-xs transition hover:from-indigo-700 hover:to-violet-700"
+          onClick={() =>
+            onOpenComingSoon({
+              title: "Workspace Notifications",
+              description:
+                "Receive real-time alerts when transcripts finish processing, teammates mention you, or action items are assigned.",
+            })
+          }
+          className="relative flex h-8 w-8 items-center justify-center rounded-lg text-[var(--ff-text-secondary)] transition hover:bg-[var(--ff-surface-2)] hover:text-[var(--ff-text)]"
+          aria-label="Notifications"
+          title="Notifications"
         >
-          <Plus className="h-4 w-4" />
-          <span className="hidden sm:inline">New Meeting</span>
-          <span className="sm:hidden">New</span>
+          <Bell className="h-4 w-4" />
+          <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-rose-500" />
         </button>
 
-        <div className="relative" ref={dropdownRef}>
+        {/* Electric Violet Capture ▾ Dropdown (32px height) */}
+        <div className="relative" ref={captureRef}>
           <button
             type="button"
-            onClick={() => setProfileOpen((prev) => !prev)}
-            className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white p-1.5 pr-2.5 transition hover:bg-slate-50"
-            aria-expanded={profileOpen}
-            aria-label="User profile menu"
+            onClick={() => setCaptureOpen((prev) => !prev)}
+            aria-expanded={captureOpen}
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#7C3AED] px-3 text-xs font-medium text-white shadow-xs transition hover:bg-[#6D28D9]"
           >
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600 text-xs font-bold text-white">
-              AR
-            </span>
-            <span className="hidden text-left text-xs font-medium text-slate-700 sm:block">
-              Alex Rivera
-            </span>
-            <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
+            <Video className="h-3.5 w-3.5" />
+            <span>Capture</span>
+            <ChevronDown className="h-3.5 w-3.5 opacity-90" />
           </button>
 
-          {profileOpen && (
-            <div className="absolute right-0 mt-2 w-64 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
-              <div className="border-b border-slate-100 px-3 py-2.5">
-                <div className="flex items-center justify-between">
-                  <p className="text-sm font-semibold text-slate-900">Alex Rivera</p>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700">
-                    <Sparkles className="h-2.5 w-2.5" />
-                    Pro
-                  </span>
+          {captureOpen && (
+            <div className="absolute right-0 mt-2 w-60 rounded-xl border border-[var(--ff-border)] bg-[var(--ff-surface)] p-1.5 shadow-2xl">
+              <button
+                type="button"
+                onClick={() => {
+                  setCaptureOpen(false);
+                  onOpenCreateModal();
+                }}
+                className="flex w-full items-start gap-2.5 rounded-lg px-3 py-2 text-left transition hover:bg-[var(--ff-surface-2)]"
+              >
+                <Upload className="mt-0.5 h-4 w-4 shrink-0 text-[#A78BFA]" />
+                <div>
+                  <p className="text-xs font-semibold text-[var(--ff-text)]">
+                    Upload Transcript / Audio
+                  </p>
+                  <p className="text-[11px] text-[var(--ff-text-secondary)]">
+                    Import .txt, .vtt, .json or paste text
+                  </p>
                 </div>
-                <p className="mt-0.5 text-xs text-slate-500">
-                  alex.rivera@fireflies-clone.io
-                </p>
-              </div>
+              </button>
 
-              <div className="py-1">
-                <Link
-                  href="/settings"
-                  onClick={() => setProfileOpen(false)}
-                  className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-slate-700 transition hover:bg-slate-50 hover:text-indigo-700"
-                >
-                  <Settings className="h-4 w-4 text-slate-400" />
-                  <span>Workspace Settings</span>
-                </Link>
-              </div>
-
-              <div className="border-t border-slate-100 px-3 py-2 text-[11px] text-slate-400 flex items-center gap-1.5">
-                <UserCheck className="h-3.5 w-3.5 text-emerald-500" />
-                <span>Default Demo User Session</span>
-              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setCaptureOpen(false);
+                  onOpenLiveBot();
+                }}
+                className="mt-0.5 flex w-full items-start gap-2.5 rounded-lg px-3 py-2 text-left transition hover:bg-[var(--ff-surface-2)]"
+              >
+                <Radio className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                <div>
+                  <p className="flex items-center gap-1.5 text-xs font-semibold text-[var(--ff-text)]">
+                    Add to Live Meeting
+                    <Sparkles className="h-3 w-3 text-[#A78BFA]" />
+                  </p>
+                  <p className="text-[11px] text-[var(--ff-text-secondary)]">
+                    Invite Fred bot to a live call
+                  </p>
+                </div>
+              </button>
             </div>
           )}
         </div>

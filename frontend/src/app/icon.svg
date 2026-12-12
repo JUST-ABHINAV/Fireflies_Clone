@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <defs>
+    <linearGradient id="ff-tl" x1="2" y1="2" x2="12" y2="12" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9B4DFF" />
+      <stop offset="100%" stop-color="#C53DE8" />
+    </linearGradient>
+    <linearGradient id="ff-tr" x1="14" y1="2" x2="30" y2="12" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C63CE6" />
+      <stop offset="100%" stop-color="#E6258A" />
+    </linearGradient>
+    <linearGradient id="ff-bl" x1="2" y1="14" x2="12" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C932B5" />
+      <stop offset="100%" stop-color="#E11D74" />
+    </linearGradient>
+    <linearGradient id="ff-mr" x1="14" y1="14" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F43A96" />
+      <stop offset="100%" stop-color="#FF2A85" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="10" height="10" rx="1" fill="url(#ff-tl)" />
+  <path d="M14 2H20A10 10 0 0 1 30 12H14V2Z" fill="url(#ff-tr)" />
+  <path d="M2 14H12V30A10 10 0 0 1 2 20V14Z" fill="url(#ff-bl)" />
+  <rect x="14" y="14" width="10" height="10" rx="1" fill="url(#ff-mr)" />
+</svg>

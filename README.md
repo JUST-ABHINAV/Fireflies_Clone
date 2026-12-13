@@ -4,6 +4,13 @@ A fullstack clone of **Fireflies.ai** built with **Next.js 16 (App Router, TypeS
 
 ---
 
+## Live Demo
+
+- **Frontend (Vercel):** https://fireflies-clone-wine.vercel.app/
+- **Backend API & Swagger Docs (Railway):** https://firefliesclone-production-cdb65ba5.up.railway.app/docs
+
+---
+
 ## Implemented Specifications
 
 ### Core Features
@@ -217,10 +224,12 @@ Open **`http://localhost:3000`** for the Meetings Library (`/`), or **`http://lo
 
 ---
 
-## Deployment Notes (Free Tier)
+## Deployment Notes (Vercel + Railway)
 
-- **Cold Start:** The FastAPI backend is hosted on Render's free tier, which spins down after 15 minutes of inactivity. The very first request after an idle period may take 30–50 seconds while the server wakes up.
-- **Database Persistence:** The backend uses SQLite (`fireflies.db`) via SQLAlchemy ORM with foreign-key enforcement (`PRAGMA foreign_keys=ON`). All CRUD operations persist across page reloads during an active session. Because Render's free tier uses an ephemeral filesystem, container restarts or idle spin-downs reset the local SQLite file and automatically re-seed the 6 default meetings and audio tracks via idempotent startup seeding. Running locally preserves all data permanently on disk.
+- **Hosting Setup:**
+  - **Frontend (`frontend/`):** Deployed on **Vercel** with `NEXT_PUBLIC_API_URL` configured to point to the Railway backend URL.
+  - **Backend (`backend/`):** Deployed on **Railway** running `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, with `FRONTEND_URL` configured for CORS (`https://fireflies-clone-wine.vercel.app`).
+- **Database Persistence:** The backend uses SQLite (`fireflies.db`) via SQLAlchemy ORM with foreign-key enforcement (`PRAGMA foreign_keys=ON`). All CRUD operations persist across page reloads while the container is running. Because Railway containers use an ephemeral filesystem across redeployments or restarts unless a persistent volume is attached, a fresh container boot automatically recreates `fireflies.db` and seeds the 6 default meetings and `.wav` audio tracks via idempotent startup seeding (`seed.py`). Running locally preserves all data permanently on disk.
 
 ---
 

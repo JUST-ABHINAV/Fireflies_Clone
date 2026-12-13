@@ -21,6 +21,7 @@ frontend/.env.local
 
 # Internal Working / Prompt Files
 *.pdf
+AGENTS.md
 game_plan.md
 ANTIGRAVITY_INSTRUCTIONS.md
 antigravity_strict_project_instructions.md
